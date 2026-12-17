@@ -121,7 +121,7 @@ final class MockSynth: SpeechSynthesizing {
 
 extension XCTestCase {
     @MainActor
-    func waitUntil(timeout: TimeInterval = 2, _ condition: () -> Bool) async {
+    func waitUntil(timeout: TimeInterval = 2, _ condition: @escaping @MainActor () -> Bool) async {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition() && Date() < deadline { try? await Task.sleep(nanoseconds: 5_000_000) }
     }

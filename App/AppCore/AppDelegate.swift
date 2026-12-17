@@ -4,6 +4,10 @@ import CarPlay
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
+    /// Same string as `UISceneSessionRoleCarTemplateApplicationDashboard`'s value in Info.plist; the SDK
+    /// does not expose it as a `UISceneSession.Role` member in Swift.
+    static let carPlayDashboardRole = UISceneSession.Role(rawValue: "CPTemplateApplicationDashboardSceneSessionRoleApplication")
+
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Runs before any scene (iPhone or CarPlay) connects, including CarPlay-only launches.
         AppContainer.bootstrap()
@@ -13,11 +17,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         switch connectingSceneSession.role {
-        case .carTemplateApplication:
+        case UISceneSession.Role.carTemplateApplication:
             let config = UISceneConfiguration(name: "CarPlay", sessionRole: connectingSceneSession.role)
             config.delegateClass = CarPlaySceneDelegate.self
             return config
-        case .carTemplateApplicationDashboard:
+        case Self.carPlayDashboardRole:
             let config = UISceneConfiguration(name: "CarPlay-Dashboard", sessionRole: connectingSceneSession.role)
             config.delegateClass = CarPlayDashboardSceneDelegate.self
             return config

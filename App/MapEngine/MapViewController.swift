@@ -36,6 +36,8 @@ final class MapViewController: UIViewController, MLNMapViewDelegate {
     private var lastRenderedAlong: Double = -1000
     private var lastZoomApplied: Double = 0
     private var panAnchorTranslation: CGPoint = .zero
+    /// CarPlay and dashboard only: the iPhone shows its own SwiftUI badge.
+    private var simulationBadge: UILabel?
 
     // Configuration pushed in by the owning screen.
     var theme: MapTheme = .day { didSet { if theme != oldValue { reloadStyleIfNeeded() } } }
@@ -86,6 +88,7 @@ final class MapViewController: UIViewController, MLNMapViewDelegate {
         }
         view.addSubview(map)
         mapView = map
+        if presentation != .phone { installSimulationBadge() }
 
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: MapViewController, _) in
             self.onSystemAppearanceChange?(self.traitCollection.userInterfaceStyle == .dark)
@@ -130,7 +133,35 @@ final class MapViewController: UIViewController, MLNMapViewDelegate {
         }
     }
 
+    private func installSimulationBadge() {
+        let label = UILabel()
+        label.font = .systemFont(ofSize: 11, weight: .heavy)
+        label.textColor = .black
+        label.backgroundColor = UIColor(red: 0.96, green: 0.72, blue: 0.20, alpha: 1)
+        label.textAlignment = .center
+        label.layer.cornerRadius = 3
+        label.clipsToBounds = true
+        label.isHidden = true
+        label.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(label)
+        NSLayoutConstraint.activate([
+            label.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
+            label.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -6),
+            label.heightAnchor.constraint(equalToConstant: 18),
+        ])
+        simulationBadge = label
+    }
+
+    private func updateSimulationBadge(_ s: NavigationSnapshot) {
+        guard let badge = simulationBadge else { return }
+        let simulated = s.isSimulatedLocation
+        let text = "  " + Strings(s.language).text(.simulationBadge) + "  "
+        if badge.text != text { badge.text = text }
+        if badge.isHidden == simulated { badge.isHidden = !simulated }
+    }
+
     private func pushLocation(_ s: NavigationSnapshot) {
+        updateSimulationBadge(s)
         guard var sample = s.lastLocation else { return }
         if let p = s.progress, p.isSnapped {
             sample.coordinate = p.displayCoordinate

@@ -8,23 +8,24 @@ struct SettingsView: View {
 
     var body: some View {
         let s = model.strings
-        NavigationStack {
+        @Bindable var settings = model.settings
+        return NavigationStack {
             Form {
                 Section(s(.language)) {
-                    Picker(s(.language), selection: $model.settings.languagePreference) {
+                    Picker(s(.language), selection: $settings.languagePreference) {
                         Text(s(.languageSystem)).tag(LanguagePreference.system)
                         Text("English").tag(LanguagePreference.english)
                         Text("العربية").tag(LanguagePreference.arabic)
                     }
                 }
                 Section(s(.theme)) {
-                    Picker(s(.theme), selection: $model.settings.themePreference) {
+                    Picker(s(.theme), selection: $settings.themePreference) {
                         Text(s(.themeAuto)).tag(MapThemePreference.auto)
                         Text(s(.themeDay)).tag(MapThemePreference.day)
                         Text(s(.themeNight)).tag(MapThemePreference.night)
                     }
                     .pickerStyle(.segmented)
-                    Toggle(s(.mode3D), isOn: $model.settings.threeDimensional)
+                    Toggle(s(.mode3D), isOn: $settings.threeDimensional)
                     if model.settings.threeDimensional {
                         Text(s(.estimatedHeightsNote)).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -35,8 +36,8 @@ struct SettingsView: View {
                     }
                 }
                 Section(s(.privacy)) {
-                    Toggle(s(.historyEnabled), isOn: $model.settings.historyEnabled)
-                    Toggle(s(.rememberParking), isOn: $model.settings.rememberParking)
+                    Toggle(s(.historyEnabled), isOn: $settings.historyEnabled)
+                    Toggle(s(.rememberParking), isOn: $settings.rememberParking)
                     Button(s(.deleteHistory), role: .destructive) {
                         model.deleteHistory()
                         showDeleted = true
