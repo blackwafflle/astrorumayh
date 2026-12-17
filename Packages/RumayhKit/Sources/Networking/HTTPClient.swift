@@ -45,7 +45,9 @@ public final class URLSessionHTTPClient: HTTPClient, @unchecked Sendable {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = timeout
         config.timeoutIntervalForResource = timeout * 2
-        config.waitsForConnectivity = false
+        #if !canImport(FoundationNetworking)
+        config.waitsForConnectivity = false // read-only (and already false) in swift-corelibs-foundation
+        #endif
         config.httpAdditionalHeaders = ["User-Agent": userAgent, "Accept": "application/json"]
         self.session = URLSession(configuration: config)
         self.userAgent = userAgent
