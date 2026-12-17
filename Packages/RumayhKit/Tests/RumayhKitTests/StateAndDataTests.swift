@@ -14,7 +14,8 @@ import AppCore
 
 @MainActor
 final class NavigationStoreTests: XCTestCase {
-    func makeStore(routing: MockRouting, synth: MockSynth = MockSynth()) -> (NavigationStore, SimulatedLocationProvider, VoiceGuidanceCoordinator) {
+    func makeStore(routing: MockRouting, synth: MockSynth? = nil) -> (NavigationStore, SimulatedLocationProvider, VoiceGuidanceCoordinator) {
+        let synth = synth ?? MockSynth()
         let sim = SimulatedLocationProvider(start: TestRoutes.start, speed: 20, tickInterval: 1)
         sim.drivesItself = false
         let voice = VoiceGuidanceCoordinator(synthesizer: synth)

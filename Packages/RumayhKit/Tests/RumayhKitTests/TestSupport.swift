@@ -40,32 +40,43 @@ enum TestRoutes {
 
     /// A SYNTHETIC response in Valhalla's documented /route JSON shape, built in code.
     static func valhallaJSON(legs: [[Coordinate]], alternates: Int = 0) -> Data {
-        func trip(_ legs: [[Coordinate]], scale: Double) -> [String: Any] {
-            var legObjects: [[String: Any]] = []
-            var totalKm = 0.0
-            for (i, leg) in legs.enumerated() {
-                let km = Polyline(leg).length / 1000 * scale
-                totalKm += km
-                let last = i == legs.count - 1
-                legObjects.append([
-                    "shape": PolylineCodec.encode(leg, precision: 6),
-                    "maneuvers": [
-                        ["type": 1, "instruction": "Drive north.", "street_names": ["Olaya Street"], "time": 60.0, "length": km / 2,
-                         "begin_shape_index": 0, "end_shape_index": leg.count / 2],
-                        ["type": 26, "instruction": "Enter the roundabout.", "street_names": ["Takhassusi Street"], "roundabout_exit_count": 2,
-                         "time": 50.0, "length": km / 2, "begin_shape_index": leg.count / 2, "end_shape_index": leg.count - 1,
-                         "sign": ["exit_number_elements": [["text": "7"]], "exit_toward_elements": [["text": "Exit 7"]]], "highway": true],
-                        ["type": last ? 4 : 4, "instruction": "Arrive.", "time": 0.0, "length": 0.0,
-                         "begin_shape_index": leg.count - 1, "end_shape_index": leg.count - 1],
-                    ],
-                ])
-            }
-            return ["legs": legObjects, "summary": ["length": totalKm, "time": 110.0 * Double(legs.count), "has_toll": false],
-                    "units": "kilometers", "status": 0, "language": "en-US"]
-        }
         var body: [String: Any] = ["trip": trip(legs, scale: 1)]
-        if alternates > 0 { body["alternates"] = (0..<alternates).map { _ in ["trip": trip(legs, scale: 1.2)] } }
+        if alternates > 0 {
+            let alts: [[String: Any]] = (0..<alternates).map { _ in ["trip": trip(legs, scale: 1.2)] }
+            body["alternates"] = alts
+        }
         return try! JSONSerialization.data(withJSONObject: body)
+    }
+
+    private static func trip(_ legs: [[Coordinate]], scale: Double) -> [String: Any] {
+        var legObjects: [[String: Any]] = []
+        var totalKm = 0.0
+        for leg in legs {
+            let km: Double = Polyline(leg).length / 1000 * scale
+            totalKm += km
+            let mid = leg.count / 2
+            let lastIndex = leg.count - 1
+            var depart: [String: Any] = ["type": 1, "instruction": "Drive north.", "time": 60.0, "length": km / 2]
+            depart["street_names"] = ["Olaya Street"]
+            depart["begin_shape_index"] = 0
+            depart["end_shape_index"] = mid
+            let sign: [String: Any] = ["exit_number_elements": [["text": "7"]], "exit_toward_elements": [["text": "Exit 7"]]]
+            var roundabout: [String: Any] = ["type": 26, "instruction": "Enter the roundabout.", "time": 50.0, "length": km / 2]
+            roundabout["street_names"] = ["Takhassusi Street"]
+            roundabout["roundabout_exit_count"] = 2
+            roundabout["begin_shape_index"] = mid
+            roundabout["end_shape_index"] = lastIndex
+            roundabout["sign"] = sign
+            roundabout["highway"] = true
+            var arrive: [String: Any] = ["type": 4, "instruction": "Arrive.", "time": 0.0, "length": 0.0]
+            arrive["begin_shape_index"] = lastIndex
+            arrive["end_shape_index"] = lastIndex
+            let maneuvers: [[String: Any]] = [depart, roundabout, arrive]
+            let legObject: [String: Any] = ["shape": PolylineCodec.encode(leg, precision: 6), "maneuvers": maneuvers]
+            legObjects.append(legObject)
+        }
+        let summary: [String: Any] = ["length": totalKm, "time": 110.0 * Double(legs.count), "has_toll": false]
+        return ["legs": legObjects, "summary": summary, "units": "kilometers", "status": 0, "language": "en-US"]
     }
 }
 
