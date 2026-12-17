@@ -39,7 +39,7 @@ jobs:
 
   core-macos:
     name: RumayhKit tests (macOS)
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
@@ -49,7 +49,7 @@ jobs:
   ios-app:
     name: iOS app build (Simulator + device, unsigned)
     needs: core-macos   # run after, not alongside, the other macOS job (hosted macOS capacity is limited)
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
