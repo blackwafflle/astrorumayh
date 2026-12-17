@@ -1,0 +1,3 @@
+RM_APP_ENVIRONMENT = development
+RM_SIMULATED_GPS_ALLOWED = YES
+#include "Base.xcconfig"

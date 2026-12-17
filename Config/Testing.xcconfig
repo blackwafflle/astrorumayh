@@ -1,0 +1,4 @@
+// TestFlight / QA builds: production-like, but the labelled GPS simulator may be enabled.
+RM_APP_ENVIRONMENT = testing
+RM_SIMULATED_GPS_ALLOWED = YES
+#include "Base.xcconfig"

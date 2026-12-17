@@ -1,0 +1,17 @@
+// Shared provider configuration. Hosts are written WITHOUT "https://" because xcconfig treats
+// "//" as a comment; AppConfiguration prepends the scheme. See docs/API_CONFIGURATION.md.
+
+RM_BUNDLE_ID = com.example.astrorumayh
+RM_DEVELOPMENT_TEAM =
+
+// Development defaults: free community services. NOT for production traffic.
+RM_ROUTING_HOST = valhalla1.openstreetmap.de
+RM_ROUTING_API_KEY =
+RM_GEOCODER_KIND = nominatim
+RM_GEOCODER_HOST = nominatim.openstreetmap.org
+RM_GEOCODER_API_KEY =
+RM_TILES_URL = tiles.openfreemap.org/planet
+RM_GLYPHS_URL = tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf
+
+// Local, untracked overrides (team ID, bundle ID, keys, production hosts).
+#include? "Secrets.xcconfig"

@@ -1,0 +1,95 @@
+# XcodeGen spec — generate the Xcode project with:  brew install xcodegen && xcodegen generate
+# (the generated AstroRumayh.xcodeproj is not committed; this file is the source of truth).
+name: AstroRumayh
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+configs:
+  Debug: debug
+  Testing: release
+  Release: release
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Testing: Config/Testing.xcconfig
+  Release: Config/Release.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+packages:
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    from: 6.8.0
+  RumayhKit:
+    path: Packages/RumayhKit
+targets:
+  AstroRumayh:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - "Resources/Info.plist"
+          - "Resources/AstroRumayh.entitlements"
+    settings:
+      base:
+        PRODUCT_NAME: AstroRumayh
+        PRODUCT_BUNDLE_IDENTIFIER: $(RM_BUNDLE_ID)
+        INFOPLIST_FILE: App/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: App/Resources/AstroRumayh.entitlements
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(RM_DEVELOPMENT_TEAM)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - package: MapLibre
+        product: MapLibre
+      - package: RumayhKit
+        product: GeoCore
+      - package: RumayhKit
+        product: AppCore
+      - package: RumayhKit
+        product: Networking
+      - package: RumayhKit
+        product: IconSystem
+      - package: RumayhKit
+        product: RoutingEngine
+      - package: RumayhKit
+        product: SearchEngine
+      - package: RumayhKit
+        product: LocationEngine
+      - package: RumayhKit
+        product: NavigationEngine
+      - package: RumayhKit
+        product: VoiceGuidance
+      - package: RumayhKit
+        product: Privacy
+      - package: RumayhKit
+        product: Persistence
+      - package: RumayhKit
+        product: MapStyle
+      - package: RumayhKit
+        product: SharedNavigationState
+schemes:
+  AstroRumayh:
+    build:
+      targets:
+        AstroRumayh: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

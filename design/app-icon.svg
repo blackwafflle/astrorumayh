@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121820"/><stop offset="1" stop-color="#1B242E"/>
+    </linearGradient>
+    <linearGradient id="dune" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E9C98F"/><stop offset="1" stop-color="#C8964F"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <path d="M0 760 Q260 640 520 720 T1024 660 V1024 H0 Z" fill="url(#dune)" opacity="0.95"/>
+  <path d="M0 840 Q300 760 560 820 T1024 780 V1024 H0 Z" fill="#B9853F" opacity="0.55"/>
+  <path d="M150 1024 C300 820 420 760 512 650" fill="none" stroke="#06312D" stroke-width="70" stroke-linecap="round"/>
+  <path d="M150 1024 C300 820 420 760 512 650" fill="none" stroke="#00C2AE" stroke-width="44" stroke-linecap="round"/>
+  <path d="M512 150 L782 306 L782 618 L512 774 L242 618 L242 306 Z" fill="#12171D" stroke="#0B0F14" stroke-width="40" stroke-linejoin="round"/>
+  <path d="M512 150 L782 306 L782 618 L512 774 L242 618 L242 306 Z" fill="none" stroke="#F2A93B" stroke-width="26" stroke-linejoin="round"/>
+  <path d="M512 262 L640 610 L512 540 L384 610 Z" fill="#F4F1EA" stroke="#0B0F14" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M512 320 L512 540" stroke="#00C2AE" stroke-width="18" stroke-linecap="round"/>
+</svg>
