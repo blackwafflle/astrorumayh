@@ -22,7 +22,7 @@ struct MapSelection: Equatable {
 /// and all of them render from the same `NavigationStore` snapshot. Views are never moved
 /// between screens.
 @MainActor
-final class MapViewController: UIViewController, MLNMapViewDelegate {
+final class MapViewController: UIViewController, @preconcurrency MLNMapViewDelegate {
     enum Presentation { case phone, carPlay, dashboard }
 
     let presentation: Presentation
