@@ -48,7 +48,9 @@ jobs:
 
   ios-app:
     name: iOS app build (Simulator + device, unsigned)
+    needs: core-macos   # run after, not alongside, the other macOS job (hosted macOS capacity is limited)
     runs-on: macos-15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
