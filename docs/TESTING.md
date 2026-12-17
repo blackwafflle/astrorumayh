@@ -11,7 +11,7 @@ real-world verification.
 | Styles & icons | Regenerates the 4 MapLibre styles and 59 icon images from `tools/` and fails if the committed files differ. Cross-checks the Swift `BlipKind` catalog against style layers and asset names. Validates each style with `gl-style-validate` (MapLibre style spec) | Pass |
 | RumayhKit tests (Linux, Swift 6.1) | 49 unit tests | Pass: 49 tests, 0 failures |
 | RumayhKit tests (macOS 15, Xcode latest-stable) | Same 49 tests | Pass: 49 tests, 0 failures |
-| iOS app build | `xcodegen generate`, then `xcodebuild` for iOS Simulator (Debug) and generic iOS device (Release, unsigned) | See section 1.1 |
+| iOS app build | `xcodegen generate`, then `xcodebuild` for iOS Simulator (Debug) and generic iOS device (Release, unsigned) | Pass: both builds succeed (run 50109399160) |
 
 ### 1.1 iOS app build
 
