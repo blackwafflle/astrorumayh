@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  assets:
+    name: Styles & icons
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Regenerate and verify generated files are committed
+        run: |
+          python3 tools/build_style.py
+          python3 tools/build_icons.py
+          git diff --exit-code -- App/Resources design
+      - name: Cross-check Swift catalog vs styles vs assets
+        run: python3 tools/check_consistency.py
+      - name: Validate MapLibre styles
+        run: |
+          npm install --no-save @maplibre/maplibre-gl-style-spec
+          for f in App/Resources/Styles/*.json; do npx gl-style-validate "$f"; done
+
+  core-linux:
+    name: RumayhKit tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path Packages/RumayhKit
+
+  core-macos:
+    name: RumayhKit tests (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - run: swift test --package-path Packages/RumayhKit
+
+  ios-app:
+    name: iOS app build (Simulator + device, unsigned)
+    needs: core-macos   # run after, not alongside, the other macOS job (hosted macOS capacity is limited)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build for iOS Simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project AstroRumayh.xcodeproj -scheme AstroRumayh -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 200
+      - name: Build for iOS device (Release, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project AstroRumayh.xcodeproj -scheme AstroRumayh -configuration Release \
+            -destination 'generic/platform=iOS' -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 200

@@ -1,0 +1,6 @@
+// App Store builds. The simulator is disabled by AppConfiguration whatever this says.
+RM_APP_ENVIRONMENT = production
+RM_SIMULATED_GPS_ALLOWED = NO
+#include "Base.xcconfig"
+// Production MUST override the community demo hosts in Secrets.xcconfig (or a CI-provided file):
+//   RM_ROUTING_HOST, RM_GEOCODER_KIND, RM_GEOCODER_HOST, RM_TILES_URL, RM_GLYPHS_URL (+ keys)

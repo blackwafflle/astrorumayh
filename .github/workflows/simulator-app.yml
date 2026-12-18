@@ -1,0 +1,52 @@
+name: Simulator app (for Appetize / browser preview)
+
+# Builds a Debug .app for the iOS Simulator (arm64 + x86_64, ad-hoc "sign to run locally") and
+# publishes it as a zip artifact. Upload that zip at https://appetize.io/upload to run the real app
+# in a browser. CarPlay is not available there. Debug builds use the community development servers
+# and allow the labelled Simulated GPS mode.
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["App/**", "Packages/**", "project.yml", "Config/**", ".github/workflows/simulator-app.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: simulator-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build simulator .app
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build for iOS Simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project AstroRumayh.xcodeproj -scheme AstroRumayh -configuration Debug \
+            -sdk iphonesimulator -derivedDataPath build -skipPackagePluginValidation \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+            build | tail -n 100
+      - name: Package
+        run: |
+          APP=build/Build/Products/Debug-iphonesimulator/AstroRumayh.app
+          test -d "$APP"
+          lipo -info "$APP/AstroRumayh"
+          codesign -dv "$APP" 2>&1 | head -5
+          mkdir -p out
+          ditto -c -k --sequesterRsrc --keepParent "$APP" out/AstroRumayh-simulator.zip
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AstroRumayh-simulator
+          path: out/AstroRumayh-simulator.zip
+          retention-days: 14
